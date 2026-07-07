@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Codex 配置生成器</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
+            background: #f5f5f7;
+            color: #1d1d1f;
+            line-height: 1.6
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            padding: 24px 16px
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 4px
+        }
+
+        .subtitle {
+            color: #6e6e73;
+            font-size: 14px;
+            margin-bottom: 24px
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, .08)
+        }
+
+        .card h2 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #6e6e73;
+            margin-bottom: 4px
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d2d2d7;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: border .2s
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: #0071e3
+        }
+
+        textarea {
+            font-family: 'SF Mono', 'Cascadia Code', 'Fira Code', monospace;
+            font-size: 13px;
+            resize: vertical
+        }
+
+        .row {
+            display: flex;
+            gap: 12px
+        }
+
+        .row>* {
+            flex: 1
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all .2s
+        }
+
+        .btn-primary {
+            background: #0071e3;
+            color: #fff
+        }
+
+        .btn-primary:hover {
+            background: #0061c3
+        }
+
+        .btn-primary:disabled {
+            background: #99c9f7;
+            cursor: not-allowed
+        }
+
+        .btn-secondary {
+            background: #e8e8ed;
+            color: #1d1d1f
+        }
+
+        .btn-secondary:hover {
+            background: #d2d2d7
+        }
+
+        .btn-sm {
+            padding: 4px 10px;
+            font-size: 12px
+        }
+
+        .flex {
+            display: flex
+        }
+
+        .flex-wrap {
+            flex-wrap: wrap
+        }
+
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center
+        }
+
+        .gap-8 {
+            gap: 8px
+        }
+
+        .mt-8 {
+            margin-top: 8px
+        }
+
+        .mb-8 {
+            margin-bottom: 8px
+        }
+
+        .mb-12 {
+            margin-bottom: 12px
+        }
+
+        .text-muted {
+            color: #6e6e73;
+            font-size: 13px
+        }
+
+        .text-success {
+            color: #30d158;
+            font-weight: 500
+        }
+
+        .text-error {
+            color: #ff3b30;
+            font-weight: 500
+        }
+
+        .help {
+            font-size: 12px;
+            color: #6e6e73;
+            margin-top: 4px
+        }
+
+        .tab-bar {
+            display: flex;
+            gap: 0;
+            border-bottom: 1px solid #d2d2d7;
+            margin-bottom: 12px
+        }
+
+        .tab {
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            color: #6e6e73;
+            transition: all .2s;
+            user-select: none
+        }
+
+        .tab.active {
+            color: #0071e3;
+            border-bottom-color: #0071e3
+        }
+
+        .tab:hover {
+            color: #1d1d1f
+        }
+
+        .tab-content {
+            display: none
+        }
+
+        .tab-content.active {
+            display: block
+        }
+
+        .code-wrapper {
+            position: relative
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            z-index: 1
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1d1d1f;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 13px;
+            opacity: 0;
+            transition: opacity .3s;
+            pointer-events: none;
+            z-index: 999
+        }
+
+        .toast.show {
+            opacity: 1
+        }
+
+        .loading {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255, 255, 255, .3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin .6s linear infinite
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .fetch-status {
+            font-size: 13px;
+            margin-top: 8px
+        }
+
+        .btn-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: opacity .2s
+        }
+
+        .btn-icon:hover {
+            opacity: .7
+        }
+
+        .btn-icon-red {
+            background: #fee2e2;
+            color: #dc2626
+        }
+
+        .btn-icon-gray {
+            background: #e8e8ed;
+            color: #505056
+        }
+
+        @media(max-width:640px) {
+            .row {
+                flex-direction: column
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Codex 配置生成器</h1>
+        <p class="subtitle">输入 API 信息，自动生成 config.toml 和模型目录文件
+            <button class="btn btn-sm btn-secondary" onclick="resetAll()"
+                style="margin-left:12px;font-size:12px;vertical-align:middle">↺ 重置所有设置</button>
+        </p>
+
+        <!-- 使用说明：可折叠 -->
+        <div class="card" style="padding:12px 20px">
+            <div onclick="toggleHelp()"
+                style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none">
+                <span style="font-weight:600;font-size:15px">📖 使用说明</span>
+                <span id="helpArrow" style="color:#6e6e73;transition:transform .2s">▶</span>
+            </div>
+            <div id="helpBody" style="display:none;margin-top:12px;font-size:14px;line-height:1.8;color:#1d1d1f">
+                <ol style="padding-left:20px">
+                    <li>在「API 连接」中输入你的 API 地址和 Key</li>
+                    <li>点击「拉取模型列表」自动获取可用模型，或手动添加</li>
+                    <li>展开模型可设置推理等级和上下文窗口</li>
+                    <li>切换到「配置下载」页签查看生成的文件</li>
+                    <li>将三个文件下载并放入 <code>~/.codex/</code> 目录</li>
+                    <li>重启 Codex，用 <code>/model</code> 选择模型</li>
+                </ol>
+                <div class="help mt-8">⚠️ auth.json 包含 API Key，请妥善保管</div>
+            </div>
+        </div>
+        <script>function toggleHelp() { const b = document.getElementById('helpBody'), a = document.getElementById('helpArrow'); const show = b.style.display !== 'block'; b.style.display = show ? 'block' : 'none'; a.style.transform = show ? 'rotate(90deg)' : 'rotate(0deg)' }</script>
+
+        <div class="card">
+            <h2>API 连接</h2>
+            <div class="row mb-12">
+                <div><label>API Base URL</label><input id="baseUrl" placeholder="https://openrouter.ai/api"
+                        oninput="saveState()"></div>
+                <div><label>API Key <button class="btn btn-sm btn-secondary" onclick="toggleKey()"
+                            style="font-size:11px;margin-left:4px;padding:2px 6px" type="button"
+                            id="keyToggle">显示</button></label><input id="apiKey" type="password" placeholder="sk-xxx"
+                        oninput="saveState()"></div>
+            </div>
+            <div class="flex gap-8">
+                <button class="btn btn-primary" id="fetchBtn" onclick="fetchModels()"> 拉取模型列表</button>
+                <button class="btn btn-secondary" onclick="addRow()">+ 手动添加</button>
+            </div>
+            <div id="fetchStatus" class="fetch-status"></div>
+        </div>
+
+        <div class="card">
+            <h2>指令设置</h2>
+            <label>base_instructions（系统提示词，留空使用 Codex 默认值）</label>
+            <textarea id="baseInstructions" rows="4" placeholder="You are Codex..."
+                oninput="generateConfigs();saveState()">You are Codex, a coding agent based on GPT-5. You and the user share the same workspace and collaborate to achieve the user's goals.</textarea>
+            <div class="mt-8" style="max-width:240px">
+                <label>默认上下文窗口（tokens）</label>
+                <input id="defaultCtx" type="number" placeholder="128000" value="128000"
+                    oninput="onDefaultCtxChange();saveState()" style="width:100%">
+                <div class="help">未单独设置上下文的模型使用此值</div>
+            </div>
+            <div class="mt-8" style="border-top:1px solid #e8e8ed;padding-top:12px">
+                <div class="row">
+                    <div>
+                        <label>sandbox_mode（沙箱模式）</label>
+                        <select id="sandboxMode" onchange="generateConfigs();saveState()"
+                            style="width:100%;padding:8px 12px;border:1px solid #d2d2d7;border-radius:8px;font-size:14px;outline:none;background:#fff">
+                            <option value="">不设置（Codex 默认: read-only）</option>
+                            <option value="read-only">read-only — 仅读取，禁止写入</option>
+                            <option value="workspace-write">workspace-write — 可写入工作区目录</option>
+                            <option value="danger-full-access">danger-full-access — 完全访问（不限制）</option>
+                        </select>
+                        <div class="help">限制文件系统访问范围</div>
+                    </div>
+                    <div>
+                        <label>approval_policy（审批策略）</label>
+                        <select id="approvalPolicy" onchange="generateConfigs();saveState()"
+                            style="width:100%;padding:8px 12px;border:1px solid #d2d2d7;border-radius:8px;font-size:14px;outline:none;background:#fff">
+                            <option value="">不设置（Codex 默认: on-request）</option>
+                            <option value="untrusted">untrusted — 仅自动批准已知安全的只读命令</option>
+                            <option value="on-request">on-request — 由模型决定何时需要确认</option>
+                            <option value="never">never — 从不询问，失败直接返回给模型</option>
+                        </select>
+                        <div class="help">控制命令执行前是否需要确认</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" id="modelsCard" style="display:none">
+            <div class="tab-bar">
+                <div class="tab active" data-card="modellist" onclick="switchCardTab(this)">模型列表</div>
+                <div class="tab" data-card="download" onclick="switchCardTab(this);generateConfigs()">配置下载</div>
+            </div>
+            <div id="panel-modellist" class="tab-content active">
+                <div class="flex-between mb-8">
+                    <span style="font-size:13px;color:#6e6e73"><span id="enabledCount">0</span> 个启用 · <span
+                            id="disabledCount">0</span> 个禁用</span>
+                    <button class="btn btn-secondary btn-sm" onclick="addRow()">+ 添加</button>
+                </div>
+                <div id="modelRows"></div>
+                <div id="disabledSection" style="display:none;margin-top:16px">
+                    <div
+                        style="font-size:12px;font-weight:600;color:#6e6e73;padding:4px 0;border-top:1px dashed #d2d2d7;margin-bottom:6px">
+                        已禁用</div>
+                    <div id="disabledRows"></div>
+                </div>
+            </div>
+            <div id="panel-download" class="tab-content">
+                <div class="flex flex-wrap gap-8 mb-12">
+                    <button class="btn btn-primary btn-sm" onclick="downloadFile('config.toml','configCode')">⬇ 下载
+                        config.toml</button>
+                    <button class="btn btn-primary btn-sm" onclick="downloadFile('model-catalog.json','catalogCode')">⬇
+                        下载 model-catalog.json</button>
+                    <button class="btn btn-primary btn-sm" onclick="downloadFile('auth.json','authCode')">⬇ 下载
+                        auth.json</button>
+                </div>
+                <div class="tab-bar">
+                    <div class="tab active" data-inner="config" onclick="switchInnerTab(this)">config.toml</div>
+                    <div class="tab" data-inner="catalog" onclick="switchInnerTab(this)">model-catalog.json</div>
+                    <div class="tab" data-inner="auth" onclick="switchInnerTab(this)">auth.json</div>
+                </div>
+                <div id="ipanel-config" class="tab-content active">
+                    <div class="code-wrapper"><button class="btn btn-secondary btn-sm copy-btn"
+                            onclick="copyContent('configCode')">复制</button><textarea id="configCode" rows="12" readonly
+                            style="background:#f5f5f7"></textarea></div>
+                </div>
+                <div id="ipanel-catalog" class="tab-content">
+                    <div class="code-wrapper"><button class="btn btn-secondary btn-sm copy-btn"
+                            onclick="copyContent('catalogCode')">复制</button><textarea id="catalogCode" rows="12"
+                            readonly style="background:#f5f5f7"></textarea></div>
+                </div>
+                <div id="ipanel-auth" class="tab-content">
+                    <div class="code-wrapper"><button class="btn btn-secondary btn-sm copy-btn"
+                            onclick="copyContent('authCode')">复制</button><textarea id="authCode" rows="6" readonly
+                            style="background:#f5f5f7"></textarea></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" id="emptyState">
+            <div style="text-align:center;padding:20px;color:#6e6e73">
+                <p style="font-size:40px;margin-bottom:8px">⚡</p>
+                <p>输入 API 地址和 Key，点击「拉取模型列表」开始</p>
+                <p class="help">也支持直接手动添加模型</p>
+            </div>
+        </div>
+    </div>
+    <div id="toast" class="toast"></div>
+
+    <script>
+        const RLV = [{ effort: "none", description: "None" }, { effort: "minimal", description: "Minimal" }, { effort: "low", description: "Low" }, { effort: "medium", description: "Medium" }, { effort: "high", description: "High" }, { effort: "xhigh", description: "XHigh" }];
+        const CDEF = { default_reasoning_level: "medium", additional_speed_tiers: [], service_tiers: [], default_service_tier: null, model_messages: null, include_skills_usage_instructions: false, default_reasoning_summary: "auto", web_search_tool_type: "text", supports_image_detail_original: false, context_window: 128000, auto_compact_token_limit: null, comp_hash: null, effective_context_window_percent: 95, input_modalities: ["text"], supports_search_tool: false, use_responses_lite: false, auto_review_model_override: null, tool_mode: null, multi_agent_version: null };
+        function cleanDefault(o, d) { const r = {}; for (const [k, v] of Object.entries(o)) { const dv = d[k]; if (JSON.stringify(v) !== JSON.stringify(dv)) r[k] = v } return r }
+        let models = [], expIdx = null, dragIdx = null;
+        function onDragStart(i, e) { dragIdx = i; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', i) }
+        function onDragOver(e) { e.preventDefault(); e.dataTransfer.dropEffect = 'move' }
+        function onDrop(i, e) { e.preventDefault(); if (dragIdx === null || dragIdx === i) return; const s = models[dragIdx]; models.splice(dragIdx, 1); models.splice(i, 0, s); dragIdx = null; renderModels(); generateConfigs(); saveState() }
+        function toggleExpand(i) { expIdx = expIdx === i ? null : i; renderModels() }
+        let dgTimer = null;
+        function toggleRL(idx, eff) { const m = models[idx]; if (!m.rl) m.rl = []; const i = m.rl.indexOf(eff); i >= 0 ? m.rl.splice(i, 1) : m.rl.push(eff); markDirty(idx); debounceConfig(); saveState() }
+        function markDirty(i) { models[i]._d = true; renderModels() }
+        function toggleDis(i) { models[i].dis = !models[i].dis; if (models[i].dis) expIdx = null; renderModels(); debounceConfig(); saveState() }
+        function resetModel(i) { models[i].mo = models[i]._mo; models[i].dn = models[i]._dn; models[i].cw = ''; models[i].rl = []; models[i].im = ['text']; models[i].sp = true; models[i]._d = false; expIdx = null; renderModels(); debounceConfig(); saveState() }
+        function onDefaultCtxChange() { renderModels(); debounceConfig() }
+        function toggleKey() { const k = document.getElementById('apiKey'), b = document.getElementById('keyToggle'); if (k.type === 'password') { k.type = 'text'; b.textContent = '隐藏' } else { k.type = 'password'; b.textContent = '显示' } }
+        function resetAll() { if (!confirm('确定要清除所有保存的设置吗？')) return; localStorage.removeItem('codex-cfg'); location.reload() }
+        function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2000) }
+        function debounceConfig() { clearTimeout(dgTimer); dgTimer = setTimeout(generateConfigs, 300) }
+        async function fetchModels() {
+            const bu = document.getElementById('baseUrl').value.trim().replace(/\/+$/, '') || 'https://openrouter.ai/api', ak = document.getElementById('apiKey').value.trim() || 'sk-xxx', st = document.getElementById('fetchStatus'), btn = document.getElementById('fetchBtn');
+            btn.disabled = true; btn.innerHTML = '<span class="loading"></span> 拉取中...'; st.innerHTML = ''; const eps = ['/v1/models', '/models']; let data = null, last = ''; for (const ep of eps) {
+                try {
+                    const r = await fetch(bu + ep, { headers: { 'Authorization': `Bearer ${ak}` }, signal: AbortSignal.timeout(8e3) }); if (!r.ok) { last = `HTTP ${r.status}`; continue }
+                    const j = await r.json(); const list = j.data || j.models; if (Array.isArray(list) && list.length > 0) { data = list; break }
+                    last = '空列表'
+                } catch (e) { last = e.name === 'TimeoutError' ? '超时' : e.message }
+            }
+            btn.disabled = false; btn.innerHTML = ' 拉取模型列表'; if (!data) { st.innerHTML = `<span class="text-error">✗ ${last}</span><br><span class="help">可手动添加</span>`; return }
+            models = data.map(m => ({ mo: m.id || m.slug || m.model || '', dn: m.display_name || m.displayName || m.id || m.slug || '', _mo: m.id || m.slug || m.model || '', _dn: m.display_name || m.displayName || m.id || m.slug || '', cw: m.context_window || m.contextWindow || '', rl: [], dis: false, _d: false, im: ['text'], sp: true })); modelCounter = 1; st.innerHTML = `<span class="text-success">✓ ${models.length} 个模型</span>`; renderModels(); generateConfigs(); document.getElementById('modelsCard').style.display = 'block'; document.getElementById('emptyState').style.display = 'none'; saveState()
+        }
+        let modelCounter = 1;
+        function addRow() { const n = 'model-' + modelCounter++; models.push({ mo: n, dn: n, _mo: n, _dn: n, cw: '', rl: [], dis: false, _d: true, im: ['text'], sp: true }); renderModels(); generateConfigs(); document.getElementById('modelsCard').style.display = 'block'; document.getElementById('emptyState').style.display = 'none'; saveState() }
+        function upd(i, f, v) { models[i][f] = v; models[i]._d = true; debounceConfig(); saveState() }
+        function renderModels() {
+            const ena = models.filter(m => !m.dis), dis = models.filter(m => m.dis); document.getElementById('enabledCount').textContent = ena.length; document.getElementById('disabledCount').textContent = dis.length; document.getElementById('disabledSection').style.display = dis.length ? 'block' : 'none';
+            const ae = document.activeElement, focusGi = ae && ae.closest?.('[data-gi]') ? parseInt(ae.closest('[data-gi]').dataset.gi) : null, focusSel = ae && ae.selectionStart, focusType = ae && ae.type || 'text', focusPl = ae && ae.getAttribute?.('placeholder') || '';
+            const c = document.getElementById('modelRows');
+            const hdr = `<div style="display:grid;grid-template-columns:24px 1fr 1fr 52px 28px;gap:6px;align-items:center;padding:2px 8px 6px;font-size:11px;font-weight:600;color:#8e8e93;border-bottom:1px solid #e8e8ed">
+<span></span><span>模型 ID</span><span>显示名</span><span></span><span></span></div>`;
+            if (!ena.length) c.innerHTML = '<p class="text-muted" style="padding:12px 0">暂无启用的模型</p>'; else c.innerHTML = hdr + ena.map((m, ei) => {
+                const gi = models.indexOf(m), exp = expIdx === gi, lvs = m.rl || [], dot = m._d ? '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#0071e3;flex-shrink:0"></span>' : ''; return `<div ondragover="onDragOver(event)" ondrop="onDrop(${ei},event)" style="border:1px solid #e8e8ed;border-radius:8px;margin-bottom:6px;overflow:hidden" data-gi="${gi}">
+<div style="display:grid;grid-template-columns:24px 1fr 1fr 52px 28px;gap:6px;align-items:center;padding:6px 8px">
+<span draggable="true" ondragstart="onDragStart(${gi},event)" style="color:#c7c7cc;font-size:12px;text-align:center;cursor:grab">⠿</span>
+<div style="display:flex;align-items:center;gap:4px;overflow:hidden"><b style="font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.mo)}</b></div>
+<input value="${esc(m.dn)}" placeholder="显示名" oninput="upd(${gi},'dn',this.value)">
+<span style="display:flex;align-items:center;gap:2px;justify-content:center">${dot}<span style="color:#6e6e73;cursor:pointer;font-size:12px;min-width:44px;display:inline-block;text-align:center" onclick="toggleExpand(${gi})">设置</span></span>
+<button class="btn-icon btn-icon-red" onclick="toggleDis(${gi})" title="禁用"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="3" y1="3" x2="9" y2="9"/><line x1="9" y1="3" x2="3" y2="9"/></svg></button></div>
+${exp ? `<div style="padding:8px 10px 10px;border-top:1px solid #e8e8ed;background:#fafafa">
+<div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px">
+<div style="flex:1;min-width:140px"><label style="font-size:11px;font-weight:600;color:#8e8e93;display:block;margin-bottom:2px">模型 ID</label><input value="${esc(m.mo)}" placeholder="model-name" oninput="upd(${gi},'mo',this.value)" style="width:100%;font-size:13px;padding:6px 8px"></div>
+<div style="flex:1;min-width:140px"><label style="font-size:11px;font-weight:600;color:#8e8e93;display:block;margin-bottom:2px">上下文窗口 (tokens)</label><input type="number" value="${m.cw || ''}" placeholder="默认 ${document.getElementById('defaultCtx').value || 128000}" oninput="upd(${gi},'cw',this.value)" style="width:100%;font-size:13px;padding:6px 8px"></div>
+<div style="flex:1;min-width:120px"><label style="font-size:11px;font-weight:600;color:#8e8e93;display:block;margin-bottom:2px">输入模态</label>
+<label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;padding:4px 0"><input type="checkbox" ${m.im && m.im.includes('image') ? 'checked' : ''} onchange="models[${gi}].im=this.checked?['text','image']:['text'];markDirty(${gi});debounceConfig();saveState()" style="width:auto;accent-color:#0071e3"> 支持图像输入</label></div>
+<div style="min-width:140px;display:flex;align-items:flex-end;gap:8px">
+<label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;padding:6px 0"><input type="checkbox" ${m.sp !== false ? 'checked' : ''} onchange="models[${gi}].sp=this.checked;markDirty(${gi});debounceConfig();saveState()" style="width:auto;accent-color:#0071e3"> 并行工具调用</label>
+</div>
+</div>
+<label style="font-size:11px;font-weight:600;color:#8e8e93;display:block;margin-bottom:4px">推理等级</label>
+<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px">${RLV.map(l => { const ck = lvs.includes(l.effort); return `<label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;padding:3px 8px;background:${ck ? '#dbeafe' : '#f5f5f7'};border-radius:6px;border:1px solid ${ck ? '#93c5fd' : '#e8e8ed'}"><input type="checkbox" ${ck ? 'checked' : ''} onchange="toggleRL(${gi},'${l.effort}')" style="width:auto;accent-color:#0071e3"> ${l.description}</label>` }).join('')}</div>
+<button class="btn btn-sm btn-secondary" onclick="resetModel(${gi})" style="font-size:11px">↩ 重置为默认</button>
+</div>`: ''}</div>`
+            }).join('')
+            const dc = document.getElementById('disabledRows'); if (dis.length) dc.innerHTML = dis.map((m, di) => {
+                const gi = models.indexOf(m); return `<div style="display:grid;grid-template-columns:1fr 1fr 28px;gap:8px;align-items:center;padding:6px 8px;background:#f9f9f9;border-radius:6px;margin-bottom:4px;opacity:.6">
+<span style="font-size:13px;font-weight:600">${esc(m.mo) || '未命名'}</span><span style="font-size:13px">${esc(m.dn) || ''}</span>
+<button class="btn-icon btn-icon-gray" onclick="toggleDis(${gi})" title="恢复"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="6" y1="2" x2="6" y2="10"/><line x1="2" y1="6" x2="10" y2="6"/></svg></button></div>`
+            }).join('')
+            if (focusGi != null) { const r = document.querySelector(`#modelRows [data-gi="${focusGi}"]`); if (r) { let t = r.querySelector(`input[placeholder="${focusPl}"]`); if (!t) t = r.querySelector(`input[type="${focusType}"]`); if (t) { t.focus(); if (t.type !== 'checkbox' && t.type !== 'radio' && t.type !== 'file') t.selectionStart = t.selectionEnd = focusSel } } }
+        }
+        function generateConfigs() {
+            const bu = document.getElementById('baseUrl').value.trim().replace(/\/+$/, '') || 'https://openrouter.ai/api', ak = document.getElementById('apiKey').value.trim(), bi = document.getElementById('baseInstructions').value.trim(), dc = parseInt(document.getElementById('defaultCtx').value) || 128000, ena = models.filter(m => !m.dis && m.mo.trim()); if (!ena.length) { document.getElementById('configCode').value = ''; document.getElementById('catalogCode').value = ''; document.getElementById('authCode').value = ''; return }
+            const dm = ena[0].mo.trim(), cbu = bu.endsWith('/v1') ? bu : bu + '/v1', bs = bi || "You are Codex, a coding agent based on GPT-5."
+            const sm = document.getElementById('sandboxMode').value, ap = document.getElementById('approvalPolicy').value
+            let extra = ''
+            if (sm) extra += `sandbox_mode = "${sm}"\n`
+            if (ap) extra += `approval_policy = "${ap}"\n`
+            document.getElementById('configCode').value = `model_provider = "custom"\nmodel = "${dm}"\nmodel_reasoning_effort = "high"\nmodel_catalog_json = "model-catalog.json"\ncheck_for_update_on_startup = false\nweb_search = "disabled"\n${extra}\n[analytics]\nenabled = false\n\n[feedback]\nenabled = false\n\n[model_providers.custom]\nname = "Custom Provider"\nbase_url = "${cbu}"\nwire_api = "responses"\nrequires_openai_auth = true\n`
+            const cat = { models: ena.map((m, i) => { const ctx = parseInt(m.cw) || dc, lvs = (m.rl || []).map(e => ({ effort: e, description: RLV.find(l => l.effort === e)?.description || e })); if (!lvs.length) lvs.push({ effort: "medium", description: "Medium" }); return cleanDefault({ slug: m.mo.trim(), display_name: m.dn.trim() || m.mo.trim(), description: m.dn.trim() || m.mo.trim(), default_reasoning_level: m.rl?.[0] || "medium", supported_reasoning_levels: lvs, shell_type: "shell_command", visibility: "list", supported_in_api: true, priority: 1000 + i, additional_speed_tiers: [], service_tiers: [], default_service_tier: null, availability_nux: null, upgrade: null, base_instructions: bs, model_messages: null, include_skills_usage_instructions: false, supports_reasoning_summaries: !!m.rl?.length, default_reasoning_summary: "auto", support_verbosity: !m.rl?.length, default_verbosity: m.rl?.length ? null : "low", apply_patch_tool_type: null, web_search_tool_type: "text", truncation_policy: { mode: "bytes", limit: 10000 }, supports_parallel_tool_calls: !!m.sp, supports_image_detail_original: false, context_window: ctx, max_context_window: ctx, auto_compact_token_limit: null, comp_hash: null, effective_context_window_percent: 95, experimental_supported_tools: [], input_modalities: m.im || ['text'], supports_search_tool: false, use_responses_lite: false, auto_review_model_override: null, tool_mode: null, multi_agent_version: null }, CDEF) }) }; document.getElementById('catalogCode').value = JSON.stringify(cat, null, 2); document.getElementById('authCode').value = ak ? JSON.stringify({ OPENAI_API_KEY: ak }, null, 2) : '{}'
+        }
+        function switchCardTab(el) { document.querySelectorAll('#modelsCard>.tab-bar:first-child>.tab').forEach(t => t.classList.remove('active')); document.querySelectorAll('#modelsCard>.tab-content').forEach(t => t.classList.remove('active')); el.classList.add('active'); document.getElementById('panel-' + el.dataset.card).classList.add('active') }
+        function switchInnerTab(el) { document.querySelectorAll('#panel-download .tab-bar>.tab').forEach(t => t.classList.remove('active')); document.querySelectorAll('#panel-download .tab-content').forEach(t => t.classList.remove('active')); el.classList.add('active'); document.getElementById('ipanel-' + el.dataset.inner).classList.add('active') }
+        function copyContent(id) { navigator.clipboard.writeText(document.getElementById(id).value).then(() => toast('已复制')) }
+        function downloadFile(fn, id) { const b = new Blob([document.getElementById(id).value], { type: 'text/plain' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fn; a.click(); URL.revokeObjectURL(a.href); toast('已下载 ' + fn) }
+        function esc(s) { return (s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }
+        document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && !e.target.closest('[onclick^=toggleExpand]')) fetchModels() })
+        function saveState() { try { const d = { bu: document.getElementById('baseUrl').value, ak: document.getElementById('apiKey').value, bi: document.getElementById('baseInstructions').value, dc: document.getElementById('defaultCtx').value, sm: document.getElementById('sandboxMode').value, ap: document.getElementById('approvalPolicy').value, models: models }; localStorage.setItem('codex-cfg', JSON.stringify(d)) } catch (e) { } }
+        function loadState() { try { const r = localStorage.getItem('codex-cfg'); if (!r) return; const d = JSON.parse(r); if (d.bu) document.getElementById('baseUrl').value = d.bu; if (d.ak) document.getElementById('apiKey').value = d.ak; if (d.bi) document.getElementById('baseInstructions').value = d.bi; if (d.dc) document.getElementById('defaultCtx').value = d.dc; if (d.sm) document.getElementById('sandboxMode').value = d.sm; if (d.ap) document.getElementById('approvalPolicy').value = d.ap; if (d.models && d.models.length) { models = d.models; models.forEach(m => { m._d = false }); document.getElementById('modelsCard').style.display = 'block'; document.getElementById('emptyState').style.display = 'none'; renderModels(); generateConfigs() } } catch (e) { } }
+        document.addEventListener('DOMContentLoaded', loadState)
+    </script>
+</body>
+
+</html>
